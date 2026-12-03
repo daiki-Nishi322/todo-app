@@ -3,6 +3,7 @@
 
 import type { Todo } from "@/lib/todo";
 import { todos } from "@/lib/todo-store";
+import { isNewTodoInput } from "@/lib/validate-todo";
 
 // ① TODOの配列は lib/todo-store.ts に移した（[id]/route.ts からも使うため）
 
@@ -21,8 +22,22 @@ export const GET = async () => {
 //    ※ サーバーを再起動すると、足したTODOは消える（ステップ8でDBにすると消えなくなる）
 
 export const POST = async (request: Request) => {
-  const { title } = await request.json();
-  const newTodo: Todo = { id: Date.now(), title, completed: false };
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json(
+      { error: "JSONの形が正しくありません" },
+      { status: 400 },
+    );
+  }
+  if (!isNewTodoInput(body)) {
+    return Response.json(
+      { error: "タイトルを入力してください" },
+      { status: 400 },
+    );
+  }
+  const newTodo: Todo = { id: Date.now(), title: body.title, completed: false };
   todos.push(newTodo);
 
   return Response.json(newTodo);

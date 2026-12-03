@@ -18,6 +18,10 @@ const addTodo = async (title: string): Promise<Todo> => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
   });
+  if (!res.ok) {
+    const { error } = await res.json();
+    throw new Error(error);
+  }
   return res.json();
 };
 
@@ -50,7 +54,11 @@ export default function Home() {
     queryClient.invalidateQueries({ queryKey: ["todos"] });
   };
 
-  const addMutation = useMutation({ mutationFn: addTodo, onSuccess: refresh });
+  const addMutation = useMutation({
+    mutationFn: addTodo,
+    onSuccess: refresh,
+    onError: (error) => alert(error.message),
+  });
 
   // ③ 切り替えと削除の mutation。形は addMutation と同じ
   const toggleMutation = useMutation({ mutationFn: toggleTodo, onSuccess: refresh });
