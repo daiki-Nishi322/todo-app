@@ -1,0 +1,19 @@
+# TODOアプリ用の PostgreSQL を Docker で立てる設定（ステップ7）
+# 起動: docker compose up -d   止める: docker compose down
+# ※ この PC では 5432（task-manager）と 5433（family-task）が使用中なので、5434 を使う
+
+services:
+  db: # ① サービスの名前。docker compose の中では、この名前で呼ぶ
+    image: postgres:17 # ② 使うイメージ（Docker Hub の公式 PostgreSQL、バージョン17）
+    container_name: todo-app-db # ③ docker ps に出る名前
+    environment: # ④ PostgreSQL の初期設定。手元で試すだけなので簡単な値にしている
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+      POSTGRES_DB: todo_app
+    ports:
+      - "5434:5432" # ⑤ 左が Mac 側の番号、右がコンテナの中の番号
+    volumes:
+      - todo-db-data:/var/lib/postgresql/data # ⑥ データの保存先。コンテナを消してもデータが残る
+
+volumes:
+  todo-db-data: # ⑥ で使う保存場所に名前を付けて、Docker に管理してもらう
