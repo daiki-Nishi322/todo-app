@@ -3,4 +3,6 @@ export type Todo = {
   id: number;
   title: string;
   completed: boolean;
+  deadline: string | null;
+  createdAt: string;
 };

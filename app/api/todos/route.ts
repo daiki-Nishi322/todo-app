@@ -1,26 +1,19 @@
-// GET /api/todos：TODOの一覧を返すAPI
-// ステップ8でデータベースに置き換えるまで、データはこの配列に入れておく
+// /api/todos：TODOの一覧を返す（GET）・1件追加する（POST）API
+// データは PostgreSQL に保存する（ステップ8で配列から置き換えた）
 
-import type { Todo } from "@/lib/todo";
-import { todos } from "@/lib/todo-store";
+import { prisma } from "@/lib/prisma";
 import { isNewTodoInput } from "@/lib/validate-todo";
 
-// ① TODOの配列は lib/todo-store.ts に移した（[id]/route.ts からも使うため）
-
-// ② GET を export する（async のアロー関数）。中で ① の配列を Response.json で返す
-
+// ① GET：DB から全件を取って返す（Eloquent の Todo::all() にあたる）
 export const GET = async () => {
+  const todos = await prisma.todo.findMany();
   return Response.json(todos);
 };
 
-// ===== ステップ5 =====
-// ③ POST を export する（async のアロー関数。引数は request: Request）
-//    1. request.json() から title を取り出す（分割代入。RAGボットの { messages } と同じ）
-//    2. 新しい Todo を作る（id は Date.now()、completed は false）
-//    3. todos.push(新しいTodo) で配列に足す
-//    4. 作った Todo を Response.json で返す
-//    ※ サーバーを再起動すると、足したTODOは消える（ステップ8でDBにすると消えなくなる）
-
+// ② POST：届いた title で1件作って、作った1件を返す（Eloquent の Todo::create() にあたる）
+//    1. 壊れた JSON なら 400（request.json() が投げるエラーを catch で受ける）
+//    2. 型ガードで title を確かめ、空なら 400
+//    3. DB に保存する。id・completed・createdAt は DB が自動で入れる
 export const POST = async (request: Request) => {
   let body: unknown;
   try {
@@ -37,8 +30,10 @@ export const POST = async (request: Request) => {
       { status: 400 },
     );
   }
-  const newTodo: Todo = { id: Date.now(), title: body.title, completed: false };
-  todos.push(newTodo);
 
-  return Response.json(newTodo);
+  const createTodo = await prisma.todo.create({
+    data: { title: body.title },
+  });
+
+  return Response.json(createTodo);
 };
