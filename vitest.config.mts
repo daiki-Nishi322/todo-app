@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     // ② API（サーバー側）のテストなので、ブラウザではなく Node.js の環境で動かす
     environment: "node",
+
+    setupFiles: ["dotenv/config"],
   },
 });
