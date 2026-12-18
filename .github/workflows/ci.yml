@@ -1,0 +1,62 @@
+# CI：push するたびに、GitHub のコンピュータで「型チェック・リント・テスト」を自動で実行する（ステップ9 回3・AIが準備）
+# 結果は GitHub の Actions タブと、PR の画面に ✅ / ❌ で出る
+
+name: CI
+
+# ① いつ動かすか：どのブランチでも、push されたとき
+on: push
+
+jobs:
+  check: # ② ジョブの名前（画面にこの名前で出る）
+    runs-on: ubuntu-latest # ③ GitHub が貸してくれるコンピュータ（Linux）。毎回まっさら
+
+    # ④ ジョブの横で、使い捨ての PostgreSQL を Docker で起動する（compose.yaml と同じ考え方）
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: todo
+          POSTGRES_PASSWORD: todo
+          POSTGRES_DB: todo_app
+        ports:
+          - 5432:5432 # 左が GitHub のコンピュータ側、右がコンテナの中。ここでは他に使う人がいないので 5432 のまま
+        # DB が「つないでいいよ」と言えるまで待ってから、次の手順に進む
+        options: >-
+          --health-cmd "pg_isready -U todo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # ⑤ このジョブの中で使う環境変数。CI の DB の住所（localhost ＝ GitHub のコンピュータ自身）
+    #    使い捨ての DB で、パスワードも練習用なので、ここに直接書いてよい（本番の Neon の住所は絶対に書かない）
+    env:
+      DATABASE_URL: postgresql://todo:todo@localhost:5432/todo_app
+
+    # ⑥ 上から順に実行する手順。1つでも失敗したら、そこで止まって ❌ になる
+    steps:
+      - name: コードを持ってくる
+        uses: actions/checkout@v5
+
+      - name: Node.js を入れる
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24 # 手元の Mac と同じ版
+          cache: npm # 2回目から部品のダウンロードを速くする
+
+      - name: 部品を入れる
+        run: npm ci # package-lock.json のとおりに入れる（npm install の CI 向け版）
+
+      - name: Prisma Client を作る
+        run: npx prisma generate # lib/generated/prisma は Git に無いので、ここで作る（昨日の Vercel と同じ）
+
+      - name: 型チェック
+        run: npx tsc --noEmit
+
+      - name: リント
+        run: npm run lint
+
+      - name: CI の DB にテーブルを作る
+        run: npx prisma migrate deploy # すでにある履歴を当てるだけ（誰も答えられないので dev は使わない）
+
+      - name: テスト
+        run: npx vitest run # run を付けると1回だけ実行して終わる（付けないと変更を待ち続ける）
