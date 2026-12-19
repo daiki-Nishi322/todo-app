@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
 // Vitest の設定
@@ -12,5 +12,8 @@ export default defineConfig({
     environment: "node",
 
     setupFiles: ["dotenv/config"],
+
+    // ③ e2e フォルダは Playwright のテストなので、Vitest では読まない（ステップ9 回4で追加）
+    exclude: [...configDefaults.exclude, "e2e/**"],
   },
 });
