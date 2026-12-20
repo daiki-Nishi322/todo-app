@@ -41,3 +41,8 @@ yarn-error.log*
 next-env.d.ts
 
 /lib/generated/prisma
+
+# playwright（E2E の結果。毎回作り直すので Git に入れない）
+/test-results/
+/playwright-report/
+/playwright/.cache/

@@ -60,3 +60,9 @@ jobs:
 
       - name: テスト
         run: npx vitest run # run を付けると1回だけ実行して終わる（付けないと変更を待ち続ける）
+
+      - name: ブラウザを入れる
+        run: npx playwright install --with-deps chromium
+
+      - name: E2Eテストを実行する
+        run: npx playwright test
