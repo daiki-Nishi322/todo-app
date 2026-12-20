@@ -21,4 +21,13 @@ model Todo {
   completed Boolean @default(false)
   deadline DateTime?
   createdAt DateTime @default(now())
+  memo Memo?
+}
+
+model Memo {
+  id Int @id @default(autoincrement())
+  content String
+  todoId Int @unique
+  createdAt DateTime @default(now())
+  todo Todo @relation(fields: [todoId], references: [id], onDelete: Cascade)
 }
