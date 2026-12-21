@@ -4,5 +4,6 @@ export type Todo = {
   title: string;
   completed: boolean;
   deadline: string | null;
+  memo: {content: string} | null;
   createdAt: string;
 };
