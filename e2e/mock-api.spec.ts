@@ -6,6 +6,7 @@ import type { Todo } from "@/lib/todo";
 // 一覧の API が返す偽物のデータ（形は lib/todo.ts の Todo と同じ）
 const fakeTodos: Todo[] = [
   {
+    memo: null,
     id: 1,
     title: "偽物のTODO",
     completed: false,

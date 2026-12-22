@@ -6,6 +6,7 @@ import type { Todo } from "@/lib/todo";
 // テストどうしで同じ配列を使い回すと、1本目で書き換わった影響が2本目に残ることがあるため
 const createTodos = (): Todo[] => [
   {
+    memo: null,
     id: 1,
     title: "読書",
     completed: false,
@@ -13,6 +14,7 @@ const createTodos = (): Todo[] => [
     createdAt: "2026/12/11",
   },
   {
+    memo: null,
     id: 2,
     title: "掃除",
     completed: true,
@@ -20,6 +22,7 @@ const createTodos = (): Todo[] => [
     createdAt: "2026/12/11",
   },
   {
+    memo: null,
     id: 3,
     title: "洗濯",
     completed: false,
@@ -39,6 +42,7 @@ describe("toggleTodos", () => {
 
     expect(result).toEqual([
       {
+        memo: null,
         id: 1,
         title: "読書",
         completed: false,
@@ -46,6 +50,7 @@ describe("toggleTodos", () => {
         createdAt: "2026/12/11",
       },
       {
+        memo: null,
         id: 2,
         title: "掃除",
         completed: false,
@@ -53,6 +58,7 @@ describe("toggleTodos", () => {
         createdAt: "2026/12/11",
       },
       {
+        memo: null,
         id: 3,
         title: "洗濯",
         completed: false,
@@ -72,9 +78,30 @@ describe("toggleTodos", () => {
     //   result が「期待する3件の配列」と同じ中身か、toEqual で比べる
 
     expect(result).toEqual([
-      { id: 1, title: "読書", completed: true ,deadline: null,createdAt: "2026/12/11"},
-      { id: 2, title: "掃除", completed: true ,deadline: null,createdAt: "2026/12/11"},
-      { id: 3, title: "洗濯", completed: false ,deadline: null,createdAt: "2026/12/11"},
+      {
+        memo: null,
+        id: 1,
+        title: "読書",
+        completed: true,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 2,
+        title: "掃除",
+        completed: true,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 3,
+        title: "洗濯",
+        completed: false,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
     ]);
   });
   // ===== 3本目：呼んだあとも、元の todos は書き換わっていない =====
@@ -87,9 +114,30 @@ describe("toggleTodos", () => {
     //   result が「期待する3件の配列」と同じ中身か、toEqual で比べる
 
     expect(result).toEqual([
-      { id: 1, title: "読書", completed: false ,deadline: null,createdAt: "2026/12/11"},
-      { id: 2, title: "掃除", completed: true ,deadline: null,createdAt: "2026/12/11"},
-      { id: 3, title: "洗濯", completed: false ,deadline: null,createdAt: "2026/12/11"},
+      {
+        memo: null,
+        id: 1,
+        title: "読書",
+        completed: false,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 2,
+        title: "掃除",
+        completed: true,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 3,
+        title: "洗濯",
+        completed: false,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
     ]);
   });
 
@@ -99,9 +147,30 @@ describe("toggleTodos", () => {
     toggleTodos(todos, 2);
 
     expect(todos).toEqual([
-      { id: 1, title: "読書", completed: false ,deadline: null,createdAt: "2026/12/11"},
-      { id: 2, title: "掃除", completed: true ,deadline: null,createdAt: "2026/12/11"},
-      { id: 3, title: "洗濯", completed: false ,deadline: null,createdAt: "2026/12/11"},
+      {
+        memo: null,
+        id: 1,
+        title: "読書",
+        completed: false,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 2,
+        title: "掃除",
+        completed: true,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
+      {
+        memo: null,
+        id: 3,
+        title: "洗濯",
+        completed: false,
+        deadline: null,
+        createdAt: "2026/12/11",
+      },
     ]);
   });
 });

@@ -6,7 +6,7 @@ import { isNewTodoInput } from "@/lib/validate-todo";
 
 // ① GET：DB から全件を取って返す（Eloquent の Todo::all() にあたる）
 export const GET = async () => {
-  const todos = await prisma.todo.findMany();
+  const todos = await prisma.todo.findMany({include:{memo:true}});
   return Response.json(todos);
 };
 

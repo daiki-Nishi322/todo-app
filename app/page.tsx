@@ -44,6 +44,15 @@ const deleteTodo = async (id: number) => {
   }
 };
 
+const saveMemo = async ({ id, content }: { id: number; content: string }) => {
+  const res = await fetch(`/api/todos/${id}/memo`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+  return res.json();
+}
+
 export default function Home() {
   const { data, isLoading } = useQuery({ queryKey: ["todos"], queryFn: getTodos });
   const [text, setText] = useState("");
@@ -67,6 +76,8 @@ export default function Home() {
     onSuccess: refresh,
     onError: (error) => alert(error.message), // ④ throw したエラーの文言を表示する
   });
+
+  const memoMutation = useMutation({ mutationFn: saveMemo, onSuccess: refresh })
 
   const handleAdd = () => {
     addMutation.mutate(text);
@@ -95,7 +106,9 @@ export default function Home() {
         {data?.map((todo) => (
           <TodoItem key={todo.id} todo={todo}
             onToggle={(id) => toggleMutation.mutate(id)}
-            onDelete={(id) => deleteMutation.mutate(id)} />
+            onDelete={(id) => deleteMutation.mutate(id)}
+            onSaveMemo={(id, content) => memoMutation.mutate({ id, content })
+            } />
         ))}
       </ul>
     </main>
