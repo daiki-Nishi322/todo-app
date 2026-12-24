@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Todo } from "@/lib/todo";
 import { TodoItem } from "@/components/todo-item";
 
+import { useSession, signIn, signOut } from "next-auth/react";
+
 // 一覧を取る：GET /api/todos
 const getTodos = async (): Promise<Todo[]> => {
   const res = await fetch("/api/todos");
@@ -24,7 +26,6 @@ const addTodo = async (title: string): Promise<Todo> => {
   }
   return res.json();
 };
-
 // ===== ステップ6b =====
 // ① 完了を切り替える：PATCH /api/todos/[id]
 //    URLに id を入れる。送る本文はないので body も headers もいらない
@@ -54,6 +55,7 @@ const saveMemo = async ({ id, content }: { id: number; content: string }) => {
 }
 
 export default function Home() {
+  const { data: session } = useSession();
   const { data, isLoading } = useQuery({ queryKey: ["todos"], queryFn: getTodos });
   const [text, setText] = useState("");
   const queryClient = useQueryClient();
@@ -91,7 +93,10 @@ export default function Home() {
   return (
     <main className="p-8">
       <h1 className="text-2xl font-bold">TODO</h1>
-
+      {session == null && <button onClick={() => { signIn("github") }}>GitHubでログイン</button>}
+      {session != null && <div>
+        <button onClick={() => { signOut() }}>ログアウト</button>
+        <span> {session.user?.name}</span></div>}
       <input
         className="border"
         type="text"
