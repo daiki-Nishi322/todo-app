@@ -22,6 +22,8 @@ model Todo {
   deadline DateTime?
   createdAt DateTime @default(now())
   memo Memo?
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Memo {
@@ -30,4 +32,57 @@ model Memo {
   todoId Int @unique
   createdAt DateTime @default(now())
   todo Todo @relation(fields: [todoId], references: [id], onDelete: Cascade)
+}
+
+// ===== 認証認可：Auth.js（Prisma アダプター）が使う4つのテーブル（AIが準備） =====
+// 形は Auth.js の決まり。列名を変えると動かなくなるので、ここは触らない
+// User：ログインした人／Account：どのサービス（GitHub）でログインしたか
+// Session：今ログイン中かどうか／VerificationToken：メールでログインするとき用（今回は使わないが、決まりとして置く）
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  todos         Todo[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
 }
