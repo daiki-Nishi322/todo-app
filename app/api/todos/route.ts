@@ -3,10 +3,18 @@
 
 import { prisma } from "@/lib/prisma";
 import { isNewTodoInput } from "@/lib/validate-todo";
+import { auth } from "@/auth";
 
 // ① GET：DB から全件を取って返す（Eloquent の Todo::all() にあたる）
 export const GET = async () => {
-  const todos = await prisma.todo.findMany({include:{memo:true}});
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json({ error: "ログインしていません" }, { status: 401 });
+  }
+  const todos = await prisma.todo.findMany({
+    include: { memo: true },
+    where: { userId: session.user.id },
+  });
   return Response.json(todos);
 };
 
@@ -15,6 +23,10 @@ export const GET = async () => {
 //    2. 型ガードで title を確かめ、空なら 400
 //    3. DB に保存する。id・completed・createdAt は DB が自動で入れる
 export const POST = async (request: Request) => {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json({ error: "ログインしていません" }, { status: 401 });
+  }
   let body: unknown;
   try {
     body = await request.json();
@@ -32,7 +44,7 @@ export const POST = async (request: Request) => {
   }
 
   const createTodo = await prisma.todo.create({
-    data: { title: body.title },
+    data: { title: body.title, userId: session.user.id },
   });
 
   return Response.json(createTodo);

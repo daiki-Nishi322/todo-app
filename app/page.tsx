@@ -10,6 +10,10 @@ import { useSession, signIn, signOut } from "next-auth/react";
 // 一覧を取る：GET /api/todos
 const getTodos = async (): Promise<Todo[]> => {
   const res = await fetch("/api/todos");
+  if (!res.ok) {
+    const { error } = await res.json();
+    throw new Error(error);
+  }
   return res.json();
 };
 
